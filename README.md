@@ -18,7 +18,9 @@ I built it on-chain so the rules are enforced by code instead of by me. The Sepo
 
 ## Live demo
 
-**Live site:** https://berkeleytime-prediction-market.vercel.app · **Video walkthrough:** _TODO: add link_
+**Live site:** https://berkeleytime-prediction-market.vercel.app · **Video walkthrough:** [Google Drive](https://drive.google.com/file/d/1fISNM104qjl3Xz-cnIHwEUJ8NCvx1ZUd/view?usp=sharing)
+
+In the recording, a MetaMask wallet connects to the live site and signs a real Sepolia transaction: the test-USDC [approval for the market](https://sepolia.etherscan.io/tx/0xe15e5aaa931821baeacb67c4d72b59582bcccd5bb162244f149d3a9834ac9b48). The recording ran into a technical issue before the buy itself went through.
 
 ### Deployed contracts (Ethereum Sepolia, chain 11155111)
 
