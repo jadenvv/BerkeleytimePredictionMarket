@@ -2,36 +2,22 @@
 
 A decentralized prediction market for UC Berkeley course data, such as grade distributions, enrollment counts and waitlists, with a Kalshi-style trading interface.
 
-## Final project: what we added and why
+## Write-up: the Rust CLI
 
-Project 1 was a prediction market for Berkeley course outcomes: students buy YES or NO on questions like "Will Data 8 fill up before enrollment Phase 2?", and the price becomes a live, crowd-sourced probability. [Berkeleytime](https://berkeleytime.com) shows what happened in past semesters. This market shows what students expect now. For the final project we built on that deployed Solidity contract in two ways: a **Rust companion CLI** and a **hardened, verified redeployment**.
+### Why we built it
 
-### Why we built a Rust CLI
+Our Project 1 prediction market could only be used through the website: connect a browser wallet, click through popups, one trade at a time. That's fine for a casual trader, but not for running a market. A creator has to resolve the market after it closes, and checking prices, positions or quotes shouldn't require opening a browser and connecting a wallet. We wanted a way to call the deployed contract directly from the terminal, so we built `market-cli` in Rust.
 
-The website works for one trader clicking through a single trade. It doesn't work for the people who operate a market:
+### What value it provides
 
-- **Creators have to resolve markets.** After trading closes, the creator calls `resolve` from the creator wallet. Doing that in a browser means opening the site, connecting the right wallet and clicking through popups. Using the CLI, it's one command that can be scripted.
-- **Testing and debugging needed a second client.** When a trade failed in the browser, we couldn't tell whether the problem was the contract, the RPC or the frontend. The CLI talks to the same contract without any web code, so it gives an independent check of the on-chain state and quotes.
-- **Power users want speed.** Checking a price, quoting a trade or reading a position takes seconds in a terminal and needs no wallet unless you send a transaction.
-
-### What it provides
-
-`market-cli` (in [`cli/`](cli/)) is written in Rust with [alloy](https://alloy.rs) and clap. It calls the live Sepolia `Market` contract directly:
-
-- **Read-only commands:** market info (question, status, fee, YES/NO price), any address's position, and buy/sell quotes that include the fee.
-- **Transactions:** claim test USDC from the faucet, buy, sell, redeem and resolve.
+- **Direct contract access from the terminal:** it reads market info, positions and buy/sell quotes from the live Sepolia contract. Reads need no wallet.
+- **Real transactions without a browser:** faucet, buy, sell, resolve and redeem are each one command, signed with a private key, so they can be scripted.
 - **Safety checks before signing:**
-  - `buy` refuses if the market is unfunded, closed or resolved.
-  - It approves USDC only when the current allowance is too low.
-  - Each trade gets a slippage limit (`--slippage-bps`, 1% by default) and a 5-minute deadline, so a price move can't fill you at a worse price than quoted.
-- **Rust's type checking.** alloy's `sol!` macro generates typed bindings from the contract's ABI. A wrong argument type or a misspelled function fails at compile time instead of as a reverted transaction.
-
-### Improvements to the contract and deployment
-
-- **Trading fee:** a 1% fee (configurable up to 10%) on buys and sells. The creator can withdraw it with the surplus after resolution, which pays them back for funding the market. The site and the CLI both include it in their quotes.
-- **Limits:** buys are capped at 25 USDC per trade and each side at 1,000 shares, which bounds the creator's risk on a small market.
-- **One-command deploy:** [`contracts/script/Deploy.s.sol`](contracts/script/Deploy.s.sol) deploys the test USDC and the market, funds the subsidy and verifies both contracts. See [Deploy from scratch](#deploy-from-scratch).
-- **Verified and live:** the contracts' source code is verified on Sourcify and Blockscout, and the site runs on Vercel against them.
+  - It refuses to buy when the market isn't open.
+  - It approves USDC only when needed.
+  - Every trade gets slippage protection and a deadline.
+- **Fewer mistakes, thanks to Rust:** alloy's `sol!` macro generates typed bindings for the contract, so a wrong argument or function name fails at compile time instead of as a failed transaction on-chain.
+- **A second client:** it reads the same contract independently of the website, which makes it easy to check the on-chain state when the UI looks wrong.
 
 ## Live demo
 
