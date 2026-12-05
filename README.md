@@ -2,19 +2,36 @@
 
 A decentralized prediction market for UC Berkeley course data, such as grade distributions, enrollment counts and waitlists, with a Kalshi-style trading interface.
 
-## Why I built it
+## Final project: what we added and why
 
-Berkeley students make big decisions with little information. Which section will fill before Phase 2? Will the waitlist move? Is this professor's course graded harder this term? [Berkeleytime](https://berkeleytime.com) shows what happened in past semesters, but nothing shows what students currently expect. That knowledge exists only in group chats, Reddit threads and word of mouth.
+Project 1 was a prediction market for Berkeley course outcomes: students buy YES or NO on questions like "Will Data 8 fill up before enrollment Phase 2?", and the price becomes a live, crowd-sourced probability. [Berkeleytime](https://berkeleytime.com) shows what happened in past semesters. This market shows what students expect now. For the final project we built on that deployed Solidity contract in two ways: a **Rust companion CLI** and a **hardened, verified redeployment**.
 
-A prediction market puts a number on that knowledge. When students can buy YES or NO on "Will Data 8 fill up before Phase 2?", the price becomes a live probability. Someone who knows something has a reason to trade on it, and each trade moves the price. Even students who never trade can glance at the market and get a better signal than a rumor.
+### Why we built a Rust CLI
 
-I built it on-chain so the rules are enforced by code instead of by me. The Sepolia contract holds the money, calculates prices and pays out winning shares. Anyone can verify each trade on a block explorer. Building it also taught me the full stack: LMSR pricing math in fixed-point Solidity, a TypeScript copy that matches it, and a frontend that reads balances and trade history from the chain instead of a database.
+The website works for one trader clicking through a single trade. It doesn't work for the people who operate a market:
 
-**What it offers:**
+- **Creators have to resolve markets.** After trading closes, the creator calls `resolve` from the creator wallet. Doing that in a browser means opening the site, connecting the right wallet and clicking through popups. Using the CLI, it's one command that can be scripted.
+- **Testing and debugging needed a second client.** When a trade failed in the browser, we couldn't tell whether the problem was the contract, the RPC or the frontend. The CLI talks to the same contract without any web code, so it gives an independent check of the on-chain state and quotes.
+- **Power users want speed.** Checking a price, quoting a trade or reading a position takes seconds in a terminal and needs no wallet unless you send a transaction.
 
-- **For students:** a live, crowd-sourced probability for course outcomes Berkeleytime cannot show yet, like enrollment pressure, waitlist movement and grading.
-- **For traders:** a market that always has liquidity. The LMSR market maker quotes a price for every trade, so even a market with three traders works.
-- **For anyone checking:** a public, auditable record. Funding, trades, resolution and payouts are all transactions on Ethereum Sepolia.
+### What it provides
+
+`market-cli` (in [`cli/`](cli/)) is written in Rust with [alloy](https://alloy.rs) and clap. It calls the live Sepolia `Market` contract directly:
+
+- **Read-only commands:** market info (question, status, fee, YES/NO price), any address's position, and buy/sell quotes that include the fee.
+- **Transactions:** claim test USDC from the faucet, buy, sell, redeem and resolve.
+- **Safety checks before signing:**
+  - `buy` refuses if the market is unfunded, closed or resolved.
+  - It approves USDC only when the current allowance is too low.
+  - Each trade gets a slippage limit (`--slippage-bps`, 1% by default) and a 5-minute deadline, so a price move can't fill you at a worse price than quoted.
+- **Rust's type checking.** alloy's `sol!` macro generates typed bindings from the contract's ABI. A wrong argument type or a misspelled function fails at compile time instead of as a reverted transaction.
+
+### Improvements to the contract and deployment
+
+- **Trading fee:** a 1% fee (configurable up to 10%) on buys and sells. The creator can withdraw it with the surplus after resolution, which pays them back for funding the market. The site and the CLI both include it in their quotes.
+- **Limits:** buys are capped at 25 USDC per trade and each side at 1,000 shares, which bounds the creator's risk on a small market.
+- **One-command deploy:** [`contracts/script/Deploy.s.sol`](contracts/script/Deploy.s.sol) deploys the test USDC and the market, funds the subsidy and verifies both contracts. See [Deploy from scratch](#deploy-from-scratch).
+- **Verified and live:** the contracts' source code is verified on Sourcify and Blockscout, and the site runs on Vercel against them.
 
 ## Live demo
 
@@ -158,6 +175,28 @@ vercel --prod
 
 `NEXT_PUBLIC_*` values are compiled into the build, so run `vercel --prod` again after changing any of them. You can also import the GitHub repo in the Vercel dashboard and set the same environment variables there.
 
+## Rust CLI
+
+```bash
+cd cli
+cp .env.example .env      # set PRIVATE_KEY only if you will send transactions
+cargo build --release
+B=./target/release/market-cli
+
+$B query info                         # question, status, fee, prices
+$B query position --address 0x...     # YES/NO shares and USDC balance
+$B query quote-buy yes 10             # shares you would get for 10 USDC
+$B query quote-sell no 5              # USDC you would get for 5 NO shares
+
+$B execute faucet                     # claim 1,000 test USDC
+$B execute buy yes 10                 # approves if needed, then buys
+$B execute sell yes 5 --slippage-bps 50
+$B execute resolve yes                # creator only, after close
+$B execute redeem yes                 # after resolution
+```
+
+Every setting can be passed as a flag or an environment variable: `--rpc-url`/`RPC_URL`, `--market`/`MARKET_ADDRESS` and `--private-key`/`PRIVATE_KEY`. Without a private key, only `query` commands work.
+
 ### Checks
 
 ```bash
@@ -219,6 +258,11 @@ src/
 contracts/
   src/                  Market.sol, MockUSDC.sol, LMSRMath.sol
   test/                 Foundry tests
+  script/               Deploy.s.sol (deploy + fund + verify)
+cli/
+  src/main.rs           Rust CLI entry point (clap)
+  src/msg.rs            query / execute subcommands
+  src/contract.rs       alloy sol! bindings and contract calls
 ```
 
 ## Roadmap
