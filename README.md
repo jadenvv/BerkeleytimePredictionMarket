@@ -20,7 +20,7 @@ I built it on-chain so the rules are enforced by code instead of by me. The Sepo
 
 **Live site:** https://berkeleytime-prediction-market.vercel.app · **Video walkthrough:** [Google Drive](https://drive.google.com/file/d/1fISNM104qjl3Xz-cnIHwEUJ8NCvx1ZUd/view?usp=sharing)
 
-In the recording, a MetaMask wallet connects to the live site and signs a real Sepolia transaction: the test-USDC [approval for the market](https://sepolia.etherscan.io/tx/0xe15e5aaa931821baeacb67c4d72b59582bcccd5bb162244f149d3a9834ac9b48). The recording ran into a technical issue before the buy itself went through.
+In the recording, a MetaMask wallet connects to the live site, [approves test USDC](https://sepolia.etherscan.io/tx/0xe15e5aaa931821baeacb67c4d72b59582bcccd5bb162244f149d3a9834ac9b48) and [buys 19.09 YES shares for 10 USDC](https://sepolia.etherscan.io/tx/0xf0de3c11ad8c3ec7a3161c71b6a7bcad61e746e7b605b732deb0709f819e5694). These are real Sepolia transactions. The buy went through MetaMask's smart-account delegation, so it appears on Etherscan as a `redeemDelegations` call that emits the market's `Traded` event.
 
 ### Deployed contracts (Ethereum Sepolia, chain 11155111)
 
