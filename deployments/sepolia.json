@@ -1,19 +1,33 @@
 {
   "chainId": 11155111,
-  "creator": "0xcC2eA958d297a67de427b61FD5922eDcceA2f1FC",
+  "creator": "0x8A1f2B952cb1Cb6f5b9E3B229b37Ad6b12964Ec0",
   "collateral": {
-    "address": "0x8d8d149efe7ed0a4aF65ED973589b94939335382",
-    "block": 12151305,
-    "transaction": "0xc73e541626969f2672f2d8c1df3752a6525ab1b5fd6ae3adf4cd064f44b6a324"
+    "address": "0xaEb54E5ae0E274D44a8B1EA47cAc9da24967e93f",
+    "block": 12274200,
+    "transaction": "0x81ce5d2b2cf51a611eb99ec195e7595b756508355e73157c54445e2e9220887f",
+    "verified": "https://eth-sepolia.blockscout.com/address/0xaEb54E5ae0E274D44a8B1EA47cAc9da24967e93f?tab=contract"
   },
   "market": {
-    "address": "0x8DeFFd1eEE4890a3f03566525196D1cD3432096F",
-    "block": 12151308,
-    "transaction": "0x5135149230412d058648cd9a569ead9c43cbf4d4524a2d62634421b1f4cf14f6",
-    "question": "Will this Sepolia market's integration test pass?",
-    "closesAt": "2026-11-17T02:03:36.000Z"
+    "address": "0xB0991002f4b4ebA8634Ad56feF6Af9959085b2F7",
+    "block": 12274201,
+    "transaction": "0x07a71fc781808fec5e722a88adb2ea2e32c1ab6dfedd3e4d0f67b897cc773a88",
+    "fundTransaction": "0x3c40859d909f20a6312085974bf3fa8fce14c41bbd25c164e810d498e0368623",
+    "question": "Will the CS 61A Fall 2026 average GPA be above 3.3?",
+    "feeBps": 100,
+    "closesAt": "2027-01-04T05:56:24.000Z",
+    "verified": "https://eth-sepolia.blockscout.com/address/0xB0991002f4b4ebA8634Ad56feF6Af9959085b2F7?tab=contract"
   },
-  "additionalMarkets": [
+  "previousMarkets": [
+    {
+      "address": "0x8DeFFd1eEE4890a3f03566525196D1cD3432096F",
+      "block": 12151308,
+      "transaction": "0x5135149230412d058648cd9a569ead9c43cbf4d4524a2d62634421b1f4cf14f6",
+      "question": "Will this Sepolia market's integration test pass?",
+      "closesAt": "2026-11-17T02:03:36.000Z",
+      "note": "Pre-fee Market.sol (Nov 16, 2026). Resolved; kept for history.",
+      "creator": "0xcC2eA958d297a67de427b61FD5922eDcceA2f1FC",
+      "collateralAddress": "0x8d8d149efe7ed0a4aF65ED973589b94939335382"
+    },
     {
       "address": "0x311cA1ed4E1e2e10e0d4c0d3C38960D09e7fD7b9",
       "block": 12151345,
